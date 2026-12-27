@@ -206,11 +206,11 @@ window.UI = (() => {
   function story(pic, tag = 'h3') {
     const p = PICS[pic], s = p.source, [w, h] = sizeOf(pic);
     const rows = [['작가', s.artist], ['연도', s.year], ['소장처', s.museum], ['이용 조건', s.license],
-      ['출처', s.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.name}<span class="sr"> (새 창)</span></a>`).join(', ')]];
+      ['출처', s.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.name}<span class="sr"> (새 창)</span></a>`).join(', ')]].filter(r => r[1]);
     return `<article class="story" id="pic-${pic}">
       <figure><div class="frame"><img src="${srcOf(pic, 'a')}" alt="${p.alt}" width="${w}" height="${h}" style="aspect-ratio: ${w} / ${h}" loading="lazy" decoding="async"></div>
         <figcaption>우리 그림 〈${p.title}〉, ${p.style}</figcaption></figure>
-      <div class="story-text"><p class="kind">${s.relation === 'base' ? '이 그림의 원작' : '창작 그림, 함께 보는 작품'}</p>
+      <div class="story-text"><p class="kind">${{base: '이 그림의 원작', own: '직접 만든 그림'}[s.relation] || '창작 그림, 함께 보는 작품'}</p>
         <${tag}>${s.work}</${tag}>${s.set ? `<p class="set">${s.set}</p>` : ''}
         <p class="tale">${p.story}</p>
         <dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></article>`;

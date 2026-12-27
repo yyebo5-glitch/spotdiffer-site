@@ -4,6 +4,7 @@
    PICS   : 그림 한 쌍. spots는 images/diffs.json과 같은 값이어야 한다(확인: scripts/test-spotdiffer.mjs).
             x, y, r은 그림 픽셀 기준. c는 쓰지 않는 차이를 덮을 때의 반경(없으면 r의 1.5배). source와 story는 images/sources.md를 바탕으로 썼다.
      source.relation : 'base' 원작이 확인된 그림, 'with' 특정 원작이 없는 창작 그림(소재가 가까운 작품을 함께 소개)
+                       'own' 원작도 함께 볼 작품도 없는 그림(작가, 연도 줄은 비워 두면 나오지 않는다)
      source.links    : 출처. 첫 번째가 대표 링크
      source.checked  : 링크와 이용 조건을 사람이 직접 열어 확인했으면 true.
                        하나라도 false면 출처 페이지에 초안 안내가 나온다.
