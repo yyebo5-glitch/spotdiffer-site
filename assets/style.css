@@ -55,7 +55,7 @@ img, svg { display: block; }
 
 /* ---------- 액자: 검은 테, 크림색 여백, 위에서 비추는 조명 ---------- */
 .frame { width: 100%; padding: clamp(5px, .9vw, 14px); border: var(--frame) solid var(--black); background: var(--mat); box-shadow: inset 0 0 0 1px #0003, inset 0 3px 7px #0004, 0 0 0 1px #35342f, 0 22px 30px -12px #000; }
-.frame img, .frame .scene { width: 100%; height: auto; aspect-ratio: 1; }
+.frame img, .frame .scene { width: 100%; height: auto; aspect-ratio: var(--ar, 1); }
 .scene { overflow: hidden; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
 .zoomed .scene { cursor: grab; touch-action: none; }
 .pair { display: grid; justify-content: center; gap: clamp(8px, 1.6vw, 24px); }
@@ -218,13 +218,14 @@ img, svg { display: block; }
 .tabs { display: flex; gap: 6px; }
 .tabs button { min-height: 44px; padding: 4px 18px; border: 1px solid var(--line); border-radius: 2px; background: none; font-size: 15px; line-height: 1.2; color: var(--sub); }
 .tabs button[aria-pressed=true] { border-color: var(--ink); background: var(--panel); color: var(--ink); font-weight: 600; }
+.play .wrap { max-width: 1900px; } .play .result { max-width: 1320px; margin-inline: auto; } /* 큰 모니터에서는 그림이 더 넓게 퍼진다 */
 .play .board { min-height: 200px; }
 .play .frame { padding: clamp(3px, .6vw, 9px); }
 .play .cap { margin-top: 4px; }
 .play.live .scene { touch-action: none; }
 .play .pair { gap: clamp(6px, 1.4vw, 22px); }
-.play[data-layout=row] .pair { --s: min(calc((100vw - 2 * var(--edge) - 22px) / 2), calc(100svh - 292px)); grid-template-columns: repeat(2, minmax(min(140px, 44vw), var(--s))); }
-.play[data-layout=col] .pair { --s: min(100%, calc((100svh - 276px) / 2)); grid-template-columns: minmax(200px, var(--s)); }
+.play[data-layout=row] .pair { --s: min(calc((100vw - 2 * var(--edge) - 22px) / 2), calc((100svh - 292px) * var(--ar, 1))); grid-template-columns: repeat(2, minmax(min(140px, 44vw), var(--s))); }
+.play[data-layout=col] .pair { --s: min(100%, calc((100svh - 276px) / 2 * var(--ar, 1))); grid-template-columns: minmax(200px, var(--s)); }
 .play[data-layout=col] .cap { display: none; } /* 위아래 배치는 그림을 크게 보이는 쪽을 고른다 */
 .talk { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; margin-top: 6px; font-size: 16px; line-height: 1.45; }
 .talk .mole { width: 46px; }
@@ -256,15 +257,31 @@ img, svg { display: block; }
   .play[data-layout=col] .tabs .num { display: none; }
   .play[data-layout=col] .tabs:not(:empty) ~ .dots i { display: none; }
   .play[data-layout=col] #game { margin-inline: calc(-1 * var(--edge)); }
-  .play[data-layout=col] .pair { --s: min(100vw, calc((100svh - 138px) / 2)); gap: 4px; }
+  .play[data-layout=col] .pair { --s: min(100vw, calc((100svh - 138px) / 2 * var(--ar, 1))); gap: 4px; }
   .play[data-layout=col] .frame { padding: 0; border: 0; box-shadow: none; }
   .play[data-layout=col] .talk { min-height: 28px; margin: 0; padding-inline: 10px; font-size: 14px; line-height: 28px; }
   .play[data-layout=col] .talk .mole { display: none; }
   .play[data-layout=col] .tools { padding-inline: 10px; }
   .play[data-layout=col] .tools > .btn:not(#layout) { flex: 1 1 28%; min-height: 48px; padding: 4px 6px; font-size: 15px; }
 }
-@media (orientation: landscape) and (max-height: 520px) { /* 가로로 돌린 휴대폰은 늘 좌우 */
-  .play[data-layout=row] .pair { --s: min(calc((100vw - 2 * var(--edge) - 22px) / 2), calc(100svh - 104px)); }
+@media (orientation: landscape) and (max-height: 520px) { /* 가로로 돌린 휴대폰은 늘 좌우. 그림이 화면 높이를 채우고 안내와 버튼은 아래로 민다 */
+  .play[data-layout=row] #room { position: relative; }
+  .play[data-layout=row] .bar { height: 48px; padding: 2px 10px; }
+  .play[data-layout=row] .bar .out { width: 44px; height: 44px; border: 0; }
+  .play[data-layout=row] .bar > div:not(.clock) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .play[data-layout=row] .clock { grid-column: 3; font-size: 24px; }
+  .play[data-layout=row] .state { position: absolute; top: 0; left: 58px; right: 84px; flex-wrap: nowrap; gap: 6px; height: 48px; margin: 0; }
+  .play[data-layout=row] .state svg { width: 20px; height: 20px; }
+  .play[data-layout=row] .tabs button { padding-inline: 8px; font-size: 13px; white-space: nowrap; }
+  .play[data-layout=row] .tabs .num { display: none; }
+  .play[data-layout=row] .tabs:not(:empty) ~ .dots i { display: none; }
+  .play[data-layout=row] #game { margin-inline: calc(-1 * var(--edge)); }
+  .play[data-layout=row] .pair { --s: min(calc((100vw - 12px) / 2), calc((100svh - 54px) * var(--ar, 1))); gap: 4px; }
+  .play[data-layout=row] .frame { padding: 0; border: 0; box-shadow: none; }
+  .play[data-layout=row] .talk { min-height: 28px; margin: 0; padding-inline: 10px; font-size: 14px; line-height: 28px; }
+  .play[data-layout=row] .talk .mole { display: none; }
+  .play[data-layout=row] .tools { padding-inline: 10px; }
+  .play[data-layout=row] .tools > .btn:not(#layout) { flex: 1 1 28%; min-height: 48px; padding: 4px 6px; font-size: 15px; }
   .play .cap, #layout { display: none; }
 }
 

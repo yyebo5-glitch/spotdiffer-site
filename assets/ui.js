@@ -2,8 +2,8 @@
 window.UI = (() => {
   'use strict';
   const {PICS} = window.SPOT_DATA;
-  const W = 1024;
-  const srcOf = (pic, side) => 'images/stage' + String(pic).padStart(2, '0') + (side === 'b' ? 'b' : '') + '.webp';
+  const sizeOf = pic => [PICS[pic].w || 1024, PICS[pic].h || 1024]; // 그림의 가로, 세로 픽셀
+  const srcOf = (pic, side) => 'images/' + (PICS[pic].file || 'stage' + String(pic).padStart(2, '0')) + (side === 'b' ? 'b' : '') + '.webp';
 
   /* .webp를 못 읽으면 같은 이름의 .png를 읽는다. 실제로 읽힌 주소를 돌려준다 */
   const cache = new Map();
@@ -65,15 +65,18 @@ window.UI = (() => {
   class Board {
     constructor(el, {pic, use, urls, zoom = false, onHit, onMiss, onAgain = () => {}, onView = () => {}}) {
       Object.assign(this, {el, use, canZoom: zoom, onHit, onMiss, onAgain, onView, z: 1, x: 0, y: 0, pts: new Map(), moved: false, cur: null, open: true, found: [], missAt: -1e9});
+      const [W, H] = sizeOf(pic);
+      Object.assign(this, {W, H});
+      el.style.setProperty('--ar', W / H);
       this.spots = PICS[pic].spots;
       this.last = {found: [], left: [], hint: null};
       const key = 'sp' + (++serial);
       const cover = this.spots.map((d, i) => use.includes(i) ? '' : `<circle cx="${d.x}" cy="${d.y}" r="${Math.round(d.r * 1.5)}" fill="url(#${key}g)"/>`).join('');
       const patch = cover && `<defs><radialGradient id="${key}g"><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <mask id="${key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${W}">${cover}</mask></defs>
-        <image href="${urls[0]}" width="${W}" height="${W}" mask="url(#${key}m)"/>`;
-      const pane = (name, fig, url, extra) => `<div class="fig"><div class="frame"><svg class="scene" viewBox="0 0 ${W} ${W}" tabindex="0" role="application"
-        aria-label="${name} 그림. ${PICS[pic].alt}. 방향키로 자리를 옮기고 엔터로 고릅니다."><image href="${url}" width="${W}" height="${W}"/>${extra}<g class="marks"></g><g class="temp"></g></svg></div><p class="cap" aria-hidden="true">FIG. ${fig}</p></div>`;
+        <mask id="${key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">${cover}</mask></defs>
+        <image href="${urls[0]}" width="${W}" height="${H}" mask="url(#${key}m)"/>`;
+      const pane = (name, fig, url, extra) => `<div class="fig"><div class="frame"><svg class="scene" viewBox="0 0 ${W} ${H}" tabindex="0" role="application"
+        aria-label="${name} 그림. ${PICS[pic].alt}. 방향키로 자리를 옮기고 엔터로 고릅니다."><image href="${url}" width="${W}" height="${H}"/>${extra}<g class="marks"></g><g class="temp"></g></svg></div><p class="cap" aria-hidden="true">FIG. ${fig}</p></div>`;
       el.innerHTML = `<div class="pair">${pane('왼쪽 또는 위', 'A', urls[0], '')}${pane('오른쪽 또는 아래', 'B', urls[1], patch)}</div>`;
       this.svgs = [...el.querySelectorAll('.scene')];
       this.ro = new ResizeObserver(() => this.view());
@@ -97,21 +100,21 @@ window.UI = (() => {
     destroy() { this.ro.disconnect(); this.el.innerHTML = ''; }
     at(e, svg) {
       const r = svg.getBoundingClientRect();
-      return {x: this.x + (e.clientX - r.left) / r.width * W / this.z, y: this.y + (e.clientY - r.top) / r.height * W / this.z};
+      return {x: this.x + (e.clientX - r.left) / r.width * this.W / this.z, y: this.y + (e.clientY - r.top) / r.height * this.H / this.z};
     }
-    unit() { return W / this.z / (this.svgs[0].getBoundingClientRect().width || W); } // 화면 1px에 해당하는 그림 단위
+    unit() { return this.W / this.z / (this.svgs[0].getBoundingClientRect().width || this.W); } // 화면 1px에 해당하는 그림 단위
     view() {
-      const w = W / this.z, u = this.unit();
+      const {W, H} = this, w = W / this.z, h = H / this.z, u = this.unit();
       this.x = Math.min(W - w, Math.max(0, this.x));
-      this.y = Math.min(W - w, Math.max(0, this.y));
+      this.y = Math.min(H - h, Math.max(0, this.y));
       for (const svg of this.svgs) {
-        svg.setAttribute('viewBox', `${this.x} ${this.y} ${w} ${w}`);
+        svg.setAttribute('viewBox', `${this.x} ${this.y} ${w} ${h}`);
         svg.style.setProperty('--u', u);
       }
       this.el.classList.toggle('zoomed', this.z > 1);
       this.onView(this.z);
     }
-    zoomTo(z, px = this.x + W / this.z / 2, py = this.y + W / this.z / 2) {
+    zoomTo(z, px = this.x + this.W / this.z / 2, py = this.y + this.H / this.z / 2) {
       z = Math.min(4, Math.max(1, z));
       if (z < 1.02) z = 1;
       const k = this.z / z;
@@ -157,14 +160,14 @@ window.UI = (() => {
       const d = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
       if (!this.open || (!d && e.key !== 'Enter' && e.key !== ' ')) return;
       e.preventDefault();
-      const w = W / this.z;
-      if (!this.cur) this.cur = {x: this.x + w / 2, y: this.y + w / 2};
+      const {W, H} = this, w = W / this.z, h = H / this.z;
+      if (!this.cur) this.cur = {x: this.x + w / 2, y: this.y + h / 2};
       else if (d) {
         const c = this.cur, step = 24 / this.z;
         c.x = Math.min(W, Math.max(0, c.x + d[0] * step));
-        c.y = Math.min(W, Math.max(0, c.y + d[1] * step));
+        c.y = Math.min(H, Math.max(0, c.y + d[1] * step));
         if (c.x < this.x || c.x > this.x + w) this.x = c.x - w / 2;
-        if (c.y < this.y || c.y > this.y + w) this.y = c.y - w / 2;
+        if (c.y < this.y || c.y > this.y + h) this.y = c.y - h / 2;
         this.view();
       } else { this.pick(this.cur.x, this.cur.y, svg); return; }
       this.paint();
@@ -201,11 +204,11 @@ window.UI = (() => {
 
   /* ---------- 그림 이야기 카드 ---------- */
   function story(pic, tag = 'h3') {
-    const p = PICS[pic], s = p.source;
+    const p = PICS[pic], s = p.source, [w, h] = sizeOf(pic);
     const rows = [['작가', s.artist], ['연도', s.year], ['소장처', s.museum], ['이용 조건', s.license],
       ['출처', s.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.name}<span class="sr"> (새 창)</span></a>`).join(', ')]];
     return `<article class="story" id="pic-${pic}">
-      <figure><div class="frame"><img src="${srcOf(pic, 'a')}" alt="${p.alt}" width="1024" height="1024" loading="lazy" decoding="async"></div>
+      <figure><div class="frame"><img src="${srcOf(pic, 'a')}" alt="${p.alt}" width="${w}" height="${h}" style="aspect-ratio: ${w} / ${h}" loading="lazy" decoding="async"></div>
         <figcaption>우리 그림 〈${p.title}〉, ${p.style}</figcaption></figure>
       <div class="story-text"><p class="kind">${s.relation === 'base' ? '이 그림의 원작' : '창작 그림, 함께 보는 작품'}</p>
         <${tag}>${s.work}</${tag}>${s.set ? `<p class="set">${s.set}</p>` : ''}
