@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotdiffer | 명화 속 틀린 그림 찾기</title>
+<meta name="description" content="로그인도 설치도 없이 바로 하는 틀린 그림 찾기. 명화와 옛 그림에서 출발한 그림 속 틀린 곳을 찾아보세요.">
+<meta name="theme-color" content="#121314">
+<!-- 공유 미리보기: 도메인이 정해지면 og:url을 넣고 og:image를 https://로 시작하는 전체 주소의 1200x630 그림으로 바꾼다 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="이 그림에서 틀린 곳 3개 찾을 수 있어?">
+<meta property="og:description" content="로그인 없이 바로 하는 틀린 그림 찾기, Spotdiffer">
+<meta property="og:image" content="images/og.jpg">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="images/stage02.webp">
+<link rel="preload" as="image" href="images/stage02b.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap masthead">
+  <a class="logo" href="index.html" aria-label="Spotdiffer 첫 화면"><svg viewBox="0 0 38 22" aria-hidden="true"><path fill="#fffdf7" stroke="#21453b" stroke-width="3" d="M1.5 1.5h15v19h-15zM21.5 1.5h15v19h-15z"/><circle cx="29" cy="11" r="3.6" fill="#bf3b22"/></svg>Spotdiffer</a>
+  <nav aria-label="주요 메뉴"><a href="credits.html">그림 이야기</a><a href="about.html">소개</a></nav>
+</header>
+
+<main>
+  <section class="wrap"><div class="poster hero">
+    <p class="eyebrow">NOCTURNE GALLERY · 01</p>
+    <h1>틀린 그림 찾기</h1>
+    <p class="sub">밤의 미술관에서 숨겨진 차이를 찾아보세요</p>
+    <div class="board" id="mini"></div>
+    <div class="guide">
+      <div id="mole"></div>
+      <div class="say">
+        <span class="count" id="count" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p id="say" role="status">명화 속 틀린 곳, 딱 3개만 찾아 눌러 볼래요?</p>
+        <a class="btn" id="toLevels" href="#levels" hidden>난이도 고르기</a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="wrap" id="levels" aria-labelledby="levelsTitle"><div class="poster">
+    <h2 class="sr" id="levelsTitle">난이도 고르기</h2>
+    <div class="lever" id="lever" role="slider" tabindex="0" aria-label="난이도 레버" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2" aria-valuetext="보통">
+      <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+      <div class="ticks"></div>
+      <div class="slot"></div>
+      <div class="stop"><span class="leds"><i></i></span>쉬움</div>
+      <div class="stop on"><span class="leds"><i></i><i></i></span>보통</div>
+      <div class="stop"><span class="leds"><i></i><i></i><i></i></span>어려움</div>
+      <div class="handle"><div class="neck"></div><div class="grip"></div><div class="collar"></div></div>
+    </div>
+    <div class="go">
+      <p aria-live="polite"><b id="spec">차이 7곳 · 120초</b><span id="note"></span></p>
+      <a class="btn main" id="enter" href="play.html?level=hard">보통 시작하기</a>
+    </div>
+    <div id="secret"></div>
+  </div></section>
+
+  <section class="wrap" aria-label="안심하고 하세요">
+    <ul class="trust">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6M3 3l18 18"/></svg>로그인 없음</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 17v4h16v-4M3 3l18 18"/></svg>설치 없음</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 4.500 5.500v6c0 5 3.200 8.300 7.500 10 4.300-1.700 7.500-5 7.500-10v-6zM8.500 12l2.500 2.500 4.500-5"/></svg>개인정보 안 받음</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v11H4zM3 6.500h18V10H3zM12 6.500V21M12 6.500C9 6.500 7 5.500 7 4s3.500-2 5 2.500C13.500 2 17 2.500 17 4s-2 2.500-5 2.500z"/></svg><span>무료 (광고로 운영)</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap weekly">
+    <h2>이번 주 그림</h2>
+    <div id="weekly"></div>
+  </section>
+
+  <!-- 첫 화면의 광고는 여기 한 곳뿐이다. 승인 뒤 이 상자 안에 광고 코드를 넣는다. -->
+  <aside class="ad" aria-label="광고">광고 자리</aside>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 38 22" aria-hidden="true"><path fill="none" stroke="#f3ecdc" stroke-width="3" d="M1.500 1.500h15v19h-15zM21.500 1.500h15v19h-15z"/><circle cx="29" cy="11" r="3.600" fill="#f3ecdc"/></svg>Spotdiffer</a>
+  <ul><li><a href="credits.html">그림 출처</a></li><li><a href="about.html">운영자 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="contact.html">문의</a></li></ul>
+  <p>게임 기록은 지금 쓰는 브라우저에만 저장되며 다른 기기로 이어지지 않습니다.</p>
+</div></footer>
+
+<script src="data/stages.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

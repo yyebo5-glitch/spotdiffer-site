@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침 | Spotdiffer</title>
+<meta name="theme-color" content="#121314">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="wrap masthead">
+  <a class="logo" href="index.html" aria-label="Spotdiffer 첫 화면"><svg viewBox="0 0 38 22" aria-hidden="true"><path fill="#fffdf7" stroke="#21453b" stroke-width="3" d="M1.5 1.5h15v19h-15zM21.5 1.5h15v19h-15z"/><circle cx="29" cy="11" r="3.6" fill="#bf3b22"/></svg>Spotdiffer</a>
+  <nav aria-label="주요 메뉴"><a href="credits.html">그림 이야기</a><a href="about.html">소개</a></nav>
+</header>
+<main class="wrap page">
+  <h1>개인정보처리방침</h1>
+  <p class="draft">초안입니다. 운영자가 공개 전에 확인하고 시행일을 적습니다.</p>
+  <div class="prose">
+    <h2>이름과 이메일을 받지 않습니다</h2>
+    <p>회원 가입과 로그인이 없습니다. 게임을 하는 데 이름, 이메일, 전화번호를 묻지 않습니다.</p>
+    <h2>브라우저에 저장하는 것</h2>
+    <p>다음 기록은 쓰고 계신 브라우저의 저장소(localStorage)에만 남고 운영자에게 전송되지 않습니다.</p>
+    <ul>
+      <li>승급한 난이도와 승급 횟수</li>
+      <li>깬 그림과 정답을 본 그림의 목록</li>
+      <li>고른 그림 배치(위아래 또는 좌우)</li>
+    </ul>
+    <button class="btn" id="wipe" type="button">이 브라우저의 게임 기록 지우기</button>
+    <p id="wiped" role="status"></p>
+    <h2>글꼴</h2>
+    <p>글꼴을 구글 폰트에서 불러옵니다. 이때 접속 IP 주소 같은 기본 접속 정보가 구글에 전달될 수 있습니다.</p>
+    <h2>광고와 쿠키</h2>
+    <p>지금은 광고가 없습니다. 광고를 시작하면 구글을 포함한 광고 회사가 쿠키를 써서 광고를 보여 줄 수 있습니다. 맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">구글 광고 설정</a>에서 끌 수 있습니다.</p>
+    <h2>문의</h2>
+    <p>개인정보에 관한 질문은 <a href="contact.html">문의 페이지</a>로 보내 주세요.</p>
+  </div>
+</main>
+<footer class="foot"><div class="wrap">
+  <a class="logo" href="index.html"><svg viewBox="0 0 38 22" aria-hidden="true"><path fill="none" stroke="#f3ecdc" stroke-width="3" d="M1.5 1.5h15v19h-15zM21.5 1.5h15v19h-15z"/><circle cx="29" cy="11" r="3.6" fill="#f3ecdc"/></svg>Spotdiffer</a>
+  <ul><li><a href="credits.html">그림 출처</a></li><li><a href="about.html">운영자 소개</a></li><li><a href="privacy.html">개인정보처리방침</a></li><li><a href="contact.html">문의</a></li></ul>
+  <p>게임 기록은 지금 쓰는 브라우저에만 저장되며 다른 기기로 이어지지 않습니다.</p>
+</div></footer>
+<script src="data/stages.js"></script>
+<script src="assets/core.js"></script>
+<script>
+document.getElementById('wipe').onclick = () => {
+  if (!confirm('승급과 깬 그림 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+  Core.reset();
+  document.getElementById('wiped').textContent = '게임 기록을 지웠습니다.';
+};
+</script>
+</body>
+</html>
