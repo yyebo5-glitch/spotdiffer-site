@@ -232,7 +232,7 @@
       : nextBtn(true) + retry(false);
     $('result').innerHTML = `<div class="end"><div><h2 tabindex="-1">${head}</h2><p class="sum">${sum}</p>${progress(kind, log)}</div><div class="acts">${acts}</div></div>
       <h2 class="sr">이 그림 이야기</h2>${stage.parts.map(p => UI.story(p.pic)).join('')}
-      <aside class="ad" aria-label="광고">광고 자리</aside>`;
+      <aside class="ad" aria-label="광고" hidden></aside>`;
     $('result').hidden = false;
   }
   $('result').onclick = e => {
