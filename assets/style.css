@@ -101,7 +101,7 @@ img, svg { display: block; }
 .hero .board { position: relative; isolation: isolate; margin-top: clamp(16px, 2.4vw, 24px); }
 .hero > :not(.board) { position: relative; z-index: 1; } /* 조명이 글자를 덮지 않게 */
 .hero .board::before { content: ""; position: absolute; z-index: -1; inset: -60% -20% 0; background: radial-gradient(31% 43% at 32% 45%, #57564c99, #0000), radial-gradient(31% 43% at 68% 45%, #57564c99, #0000); pointer-events: none; }
-.hero .board:empty { aspect-ratio: 2 / 1.12; } /* 그림이 뜰 때 아래 내용이 밀리지 않게 */
+.hero .board:empty { aspect-ratio: 2 / .84; } /* 그림이 뜰 때 아래 내용이 밀리지 않게 */
 .hero .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 28px); }
 .guide { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 84px; margin-block: 8px 12px; text-align: left; }
 .guide .mole { width: 64px; }

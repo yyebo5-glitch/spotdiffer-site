@@ -71,7 +71,7 @@ window.UI = (() => {
       this.spots = PICS[pic].spots;
       this.last = {found: [], left: [], hint: null};
       const key = 'sp' + (++serial);
-      const cover = this.spots.map((d, i) => use.includes(i) ? '' : `<circle cx="${d.x}" cy="${d.y}" r="${Math.round(d.r * 1.5)}" fill="url(#${key}g)"/>`).join('');
+      const cover = this.spots.map((d, i) => use.includes(i) ? '' : `<circle cx="${d.x}" cy="${d.y}" r="${d.c || Math.round(d.r * 1.5)}" fill="url(#${key}g)"/>`).join('');
       const patch = cover && `<defs><radialGradient id="${key}g"><stop offset=".84" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
         <mask id="${key}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">${cover}</mask></defs>
         <image href="${urls[0]}" width="${W}" height="${H}" mask="url(#${key}m)"/>`;
@@ -175,7 +175,7 @@ window.UI = (() => {
     pick(x, y, svg) {
       if (!this.open) return;
       const min = 22 * this.unit(); // 작은 화면에서도 손가락으로 누를 수 있는 최소 반경
-      const near = this.use.map(i => ({i, d: Math.hypot(this.spots[i].x - x, this.spots[i].y - y), r: Math.max(this.spots[i].r, min)}))
+      const near = this.use.flatMap(i => [[this.spots[i].x, this.spots[i].y, this.spots[i].r], ...(this.spots[i].more || [])].map(([a, b, r]) => ({i, d: Math.hypot(a - x, b - y), r: Math.max(r, min)}))) // more: 연줄처럼 길게 이어진 차이의 추가 자리
         .filter(o => o.d <= o.r).sort((a, b) => a.d - b.d);
       const hit = near.find(o => !this.last.found.includes(o.i));
       if (hit) return this.onHit(hit.i);
